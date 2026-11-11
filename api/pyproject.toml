@@ -1,0 +1,25 @@
+[project]
+name = "boost-validate"
+version = "0.1.0"
+description = "Stateless HTTP validation service for BOOST entity documents (pinned to the vendored schema release)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "jsonschema[format]>=4.23,<5",
+    "uvicorn[standard]>=0.30,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["boost_validate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/)
 - Repointed schema sync to `BOOST-Working-Group/BOOST`, pinned to schema v3.4.2.
 
 ### Added
+- `api/`: stateless `POST /validate` service (FastAPI + jsonschema) over the vendored v3.4.2 schemas, bearer-token gated, deployed as Cloud Run `boost-validate-test` for the WFP integration. `GET /health`, `/version`, `/entities` open.
 - `BOOST_ATTRIBUTION.md` crediting the Loamist origin of the validator.
 - CI workflow: build + typecheck + schema-prep.
 - File upload (drag-drop / browse) for `.json` and `.csv` inputs.

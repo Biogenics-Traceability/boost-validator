@@ -36,3 +36,8 @@ npm-debug.log*
 # Vite
 vite.config.ts.timestamp-*
 .vite/
+
+# Python API (api/)
+api/.venv/
+**/__pycache__/
+**/.pytest_cache/
