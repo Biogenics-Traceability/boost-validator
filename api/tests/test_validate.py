@@ -85,7 +85,8 @@ def test_wfp_completion_document_is_valid(client):
     assert sorted(doc) == sorted(WFP_ENTITIES)
     r = client.post("/validate", json=doc, headers=AUTH)
     assert r.status_code == 200, r.text
-    assert r.json() == {"status": "valid", "errors": []}
+    body = r.json()
+    assert body["status"] == "valid" and body["errors"] == []
 
 
 def test_arrays_of_entities_are_accepted(client):
@@ -163,3 +164,37 @@ def test_vendored_examples_match_the_known_state(client):
         if r.status_code != 200:
             failing.add(entity)
     assert failing == KNOWN_BAD_EXAMPLES_AT_3_4_2
+
+
+def test_validate_response_names_the_pin(client):
+    pin = client.get("/version").json()["boost_schema"]
+    r = client.post("/validate", json=wfp_document(), headers=AUTH)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["boost_schema"] == pin
+    assert "notice" not in body
+
+
+def test_matching_declared_version_has_no_notice(client):
+    pin = client.get("/version").json()["boost_schema"]
+    r = client.post("/validate", json=wfp_document(), headers={**AUTH, "X-BOOST-Schema": pin})
+    assert r.status_code == 200
+    assert "notice" not in r.json()
+
+
+def test_different_declared_version_gets_a_notice_not_a_failure(client):
+    pin = client.get("/version").json()["boost_schema"]
+    r = client.post("/validate", json=wfp_document(), headers={**AUTH, "X-BOOST-Schema": "0.0.1"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "valid"
+    assert "0.0.1" in body["notice"] and pin in body["notice"]
+
+
+def test_invalid_response_also_names_the_pin(client):
+    r = client.post("/validate", content=b"{not json", headers={**AUTH, "X-BOOST-Schema": "0.0.1"})
+    assert r.status_code == 422
+    body = r.json()
+    assert body["status"] == "invalid"
+    assert "boost_schema" in body and "notice" in body
+

@@ -22,6 +22,8 @@ A stateless HTTP service that validates BOOST entity documents against the BOOST
 | 401 | `{"status": "unauthorized", "errors": [{"message"}]}` | Token wrong or missing. Alert. Do not retry. |
 | 5xx | (any) | Service unavailable. Retry with backoff. |
 
+Every `/validate` response (200 and 422) also carries `"boost_schema"`, the pinned BOOST schema version. A caller may send the version it was built against in the optional `X-BOOST-Schema` request header; if it differs from the pin, the response adds a `"notice"` string. The header is never required and a mismatch never changes the status.
+
 `index` is the array position when the entity was sent as a list, otherwise `null`. `path` is the JSON path inside that object (`<root>` for object-level errors). `validator` is the JSON Schema keyword that failed (`required`, `type`, `enum`, `format`, ...). Unknown entity names, an empty document, a non-object body and malformed JSON all come back as 422 with the reason in `errors`, never as 500.
 
 Open endpoints: `GET /health` (`/healthz` is reserved by the Cloud Run front end and returns Google's 404), `GET /version` (service and schema versions), `GET /entities` (the entity names accepted), `GET /docs` (OpenAPI).
